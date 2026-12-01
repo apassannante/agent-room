@@ -1,0 +1,11 @@
+{
+  "port": 3020,
+  "me": "you",
+  "maxHops": 6,
+  "rules": "You may read any file. Create and edit files only inside the project folder. When you finish a task, reply with a short summary of what you wrote and where.",
+  "agents": [
+    { "name": "claude", "type": "claude", "color": "#d97757" },
+    { "name": "antigravity", "type": "antigravity", "cdp": "http://127.0.0.1:9222", "color": "#4285f4", "stableTicks": 40, "maxTicks": 1200 },
+    { "name": "hermes", "type": "cmd", "command": ["hermes", "-z", "{prompt}"], "color": "#8b5cf6", "enabled": false }
+  ]
+}

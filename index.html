@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stanza</title>
+<style>
+:root{--bg:#0b141a;--panel:#202c33;--me:#005c4b;--other:#202c33;--txt:#e9edef;--dim:#8696a0}
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,sans-serif}
+header{padding:12px 16px;background:var(--panel);font-weight:600}header small{display:block;color:var(--dim);font-weight:400;min-height:1.2em}
+#log{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:min(78%,640px);padding:6px 10px;border-radius:8px;background:var(--other);white-space:pre-wrap;word-wrap:break-word}
+.m.me{align-self:flex-end;background:var(--me)}.m.sys{align-self:center;background:none;color:var(--dim);font-size:13px}
+.n{font-size:12.5px;font-weight:600}.t{font-size:11px;color:var(--dim);text-align:right;margin-top:2px}
+form{display:flex;gap:8px;padding:10px 16px;background:var(--panel)}
+textarea{flex:1;resize:none;border:0;border-radius:8px;padding:10px;background:#2a3942;color:var(--txt);font:inherit;max-height:140px}
+button{border:0;border-radius:8px;padding:0 18px;background:#00a884;color:#fff;font-weight:600;cursor:pointer}
+</style></head><body>
+<header>Stanza <small id="st"></small></header>
+<div id="log"></div>
+<form id="f"><textarea id="i" rows="1" placeholder="Scrivi… usa @claude @antigravity per indirizzare" autofocus></textarea><button>Invia</button></form>
+<script>
+const log=document.getElementById('log'),st=document.getElementById('st'),inp=document.getElementById('i');
+let colors={},me='',typing=new Set();
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function add(m){
+  const d=document.createElement('div'),own=m.from===me;
+  d.className='m'+(own?' me':m.from==='sistema'?' sys':'');
+  const time=new Date(m.t).toLocaleTimeString('it',{hour:'2-digit',minute:'2-digit'});
+  d.innerHTML=(own||m.from==='sistema'?'':`<div class="n" style="color:${colors[m.from]||'#ccc'}">${esc(m.from)}</div>`)+esc(m.text)+(m.from==='sistema'?'':`<div class="t">${time}</div>`);
+  log.append(d);log.scrollTop=log.scrollHeight;
+}
+function showTyping(){st.textContent=[...typing].length?[...typing].join(', ')+' sta scrivendo…':''}
+const es=new EventSource('/events');
+es.onmessage=e=>{const d=JSON.parse(e.data);
+  if(d.init){me=d.me;d.agents.forEach(a=>colors[a.name]=a.color);log.innerHTML='';d.init.forEach(add);st.textContent='';}
+  else if(d.typing){d.on?typing.add(d.typing):typing.delete(d.typing);showTyping()}
+  else add(d)};
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const text=inp.value.trim();if(!text)return;inp.value='';
+  fetch('/send',{method:'POST',body:JSON.stringify({text})})};
+inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('f').requestSubmit()}};
+</script></body></html>

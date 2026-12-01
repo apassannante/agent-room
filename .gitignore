@@ -1,0 +1,5 @@
+config.json
+room.jsonl
+*.log
+*.err
+node_modules/
